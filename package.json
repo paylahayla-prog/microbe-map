@@ -1,0 +1,24 @@
+{
+  "name": "microbemap-ai-server",
+  "version": "1.0.0",
+  "description": "Server for MicrobeMap AI to handle API requests securely.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "esbuild index.tsx --bundle --outfile=dist/bundle.js --format=esm --platform=browser --jsx=automatic",
+    "postinstall": "npm run build"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@google/genai": "^1.25.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "esbuild": "^0.21.5",
+    "express": "^4.19.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0"
+  }
+}
