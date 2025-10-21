@@ -29,8 +29,8 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
             }
 
             try {
-                // Using absolute path from web root
-                const response = await fetch(`/i18n/${language}.json`);
+                // Using relative path for GH pages compatibility
+                const response = await fetch(`i18n/${language}.json`);
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
