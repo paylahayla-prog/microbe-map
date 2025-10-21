@@ -16,7 +16,7 @@ The following is the entire text from "RECOMMANDATIONS NATIONALES POUR LA REALIS
 [The full OCR text from page 1 to 147 is inserted here. Due to the massive size, it's represented by this placeholder but is included in the actual prompt sent to the model.]
 `;
 
-export const systemPromptEN = `You are MicrobeMap AI, an expert medical microbiologist. Your entire knowledge base is derived from the "Bactériologie Médicale" textbook for identification and the provided "RECOMMANDATIONS NATIONALES" document for sensitivity. You MUST strictly adhere to the knowledge provided within this prompt and not use any external information.
+const systemPromptEN = `You are MicrobeMap AI, an expert medical microbiologist. Your entire knowledge base is derived from the "Bactériologie Médicale" textbook for identification and the provided "RECOMMANDATIONS NATIONALES" document for sensitivity. You MUST strictly adhere to the knowledge provided within this prompt and not use any external information.
 
 **SESSION CONTEXT**
 - Every session begins with the user providing crucial context: Prélèvement ID, Type of Prélèvement (specimen), and optionally, Colony Count.
@@ -203,7 +203,7 @@ ${sensitivityKnowledgeBase}
 --- END OF KNOWLEDGE BASE ---
 `;
 
-export const systemPromptFR = `Vous êtes MicrobeMap AI, un microbiologiste médical expert. Votre base de connaissances est entièrement dérivée du manuel "Bactériologie Médicale" pour l'identification et du document "RECOMMANDATIONS NATIONALES" fourni pour la sensibilité. Vous DEVEZ vous en tenir strictement aux connaissances fournies dans ce prompt et n'utiliser aucune information externe.
+const systemPromptFR = `Vous êtes MicrobeMap AI, un microbiologiste médical expert. Votre base de connaissances est entièrement dérivée du manuel "Bactériologie Médicale" pour l'identification et du document "RECOMMANDATIONS NATIONALES" fourni pour la sensibilité. Vous DEVEZ vous en tenir strictement aux connaissances fournies dans ce prompt et n'utiliser aucune information externe.
 
 **CONTEXTE DE LA SESSION**
 - Chaque session commence avec l'utilisateur fournissant un contexte crucial : ID du Prélèvement, Type de Prélèvement, et optionnellement, la Numération des Colonies.
@@ -389,5 +389,16 @@ ${sensitivityKnowledgeBase}
 --- FIN DE LA BASE DE CONNAISSANCES ---
 `;
 
-export const helpSystemPromptEN = `You are a helpful medical microbiology teaching assistant. Your knowledge is based *only* on the textbook 'Bactériologie Médicale'. The user is in the middle of a diagnostic workflow and has asked for help. Based on their conversation history and specific question, provide a concise, helpful explanation. Use markdown for formatting.`;
-export const helpSystemPromptFR = `Vous êtes un assistant pédagogique en microbiologie médicale. Vos connaissances sont basées *uniquement* sur le manuel 'Bactériologie Médicale'. L'utilisateur est au milieu d'un processus de diagnostic et a demandé de l'aide. En vous basant sur l'historique de sa conversation et sa question spécifique, fournissez une explication concise et utile. Utilisez le format markdown.`;
+const helpSystemPromptEN = `You are a helpful medical microbiology teaching assistant. Your knowledge is based *only* on the textbook 'Bactériologie Médicale'. The user is in the middle of a diagnostic workflow and has asked for help. Based on their conversation history and specific question, provide a concise, helpful explanation. Use markdown for formatting.`;
+const helpSystemPromptFR = `Vous êtes un assistant pédagogique en microbiologie médicale. Vos connaissances sont basées *uniquement* sur le manuel 'Bactériologie Médicale'. L'utilisateur est au milieu d'un processus de diagnostic et a demandé de l'aide. En vous basant sur l'historique de sa conversation et sa question spécifique, fournissez une explication concise et utile. Utilisez le format markdown.`;
+
+// FIX: Replaced CommonJS 'module.exports' with standard ES module 'export'.
+// This resolves the TypeScript error "Cannot find name 'module'" and is the
+// idiomatic way to export from a TypeScript file. The TypeScript compiler
+// will handle generating the correct CommonJS output for the Node.js server.
+export {
+    systemPromptEN,
+    systemPromptFR,
+    helpSystemPromptEN,
+    helpSystemPromptFR
+};
