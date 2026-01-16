@@ -5,7 +5,7 @@
   "homepage": "https://YOUR_GITHUB_USERNAME.github.io/YOUR_REPOSITORY_NAME",
   "scripts": {
     "start": "serve dist -l 3000",
-    "build": "rm -rf dist && esbuild index.tsx --bundle --outfile=dist/bundle.js --format=esm --platform=browser --jsx=automatic && cpx 'index.html' dist && cpx 'i18n/**/*' dist/i18n",
+    "build": "rimraf dist && esbuild index.tsx --bundle --outfile=dist/bundle.js --format=esm --platform=browser --jsx=automatic && cpx \"index.html\" dist && cpx \"i18n/**/*\" dist/i18n",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },
@@ -20,6 +20,7 @@
     "@types/react-dom": "^18.3.0",
     "serve": "^14.2.3",
     "cpx": "^1.5.0",
-    "gh-pages": "^6.1.1"
+    "gh-pages": "^6.1.1",
+    "rimraf": "^6.0.1"
   }
 }

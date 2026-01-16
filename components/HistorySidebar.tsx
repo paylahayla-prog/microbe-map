@@ -53,13 +53,13 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({ isSidebarOpen, c
 
     return (
         <aside className={`
-            flex-shrink-0 bg-[#010409] border-r border-[#30363d]
-            transition-all duration-300 ease-in-out
-            ${isSidebarOpen ? 'w-64 p-0' : 'w-0 border-r-0'}
-            overflow-hidden
+            lg:static fixed inset-y-3 left-3 z-30 flex-shrink-0 bg-[#010409] border border-[#30363d]
+            transition-transform duration-300 ease-in-out rounded-xl shadow-2xl lg:shadow-none
+            ${isSidebarOpen ? 'translate-x-0 opacity-100' : '-translate-x-[110%] opacity-0 lg:opacity-100 lg:translate-x-0'}
+            w-72 max-w-[78vw] overflow-hidden
         `}>
-            <div className="w-64 h-full flex flex-col">
-                 <div className="p-4 border-b border-[#30363d]">
+            <div className="w-72 h-full flex flex-col">
+                 <div className="p-4 border-b border-[#30363d] bg-[#0f141b]">
                     <button
                         onClick={onNewChat}
                         className="w-full flex items-center justify-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white font-bold p-2 rounded-lg transition-colors"
@@ -70,7 +70,7 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({ isSidebarOpen, c
                 </div>
                 <div className="flex-1 overflow-y-auto">
                     <h3 className="p-4 text-sm font-semibold text-gray-400">{t('sidebar.caseHistory')}</h3>
-                    <nav className="flex flex-col gap-1 px-2">
+                    <nav className="flex flex-col gap-1 px-2 pb-4">
                         {chatList.length === 0 ? (
                              <p className="px-2 text-sm text-gray-500">{t('sidebar.noCases')}</p>
                         ) : (

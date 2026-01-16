@@ -19,7 +19,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ messages, isLoading }) =
     }, [messages, isLoading]);
 
     return (
-        <div ref={chatWindowRef} className="flex-1 p-4 overflow-y-auto flex flex-col gap-6">
+        <div ref={chatWindowRef} className="flex-1 p-4 lg:p-6 overflow-y-auto flex flex-col gap-6 min-h-0 bg-[#0d1117]">
             {messages.map((msg, index) => (
                 <Message key={index} message={msg} />
             ))}

@@ -126,7 +126,21 @@ export const Message: React.FC<{ message: ChatMessage }> = ({ message }) => {
             case MessageType.SENSITIVITY_REPORT: return <SensitivityReport data={message.data} />;
             case MessageType.ANTIBIOTIC_INFO_REPORT: return <AntibioticInfoReport data={message.data} />;
             case MessageType.ASSISTANT_HELP: return <div className="p-3" dangerouslySetInnerHTML={formatText(`<strong>${t('message.aiAssistant')}:</strong><br>${message.content}`)} />;
-            default: return <div className="p-3" dangerouslySetInnerHTML={formatText(message.content)} />;
+            default: return (
+                <div className="p-3 space-y-3">
+                    <div dangerouslySetInnerHTML={formatText(message.content)} />
+                    {message.images && message.images.length > 0 && (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            {message.images.map(img => (
+                                <div key={img.id} className="relative rounded-lg overflow-hidden border border-[#30363d] bg-[#0d1117]">
+                                    <img src={img.dataUrl} alt={img.fileName} className="object-cover w-full h-28 sm:h-32" />
+                                    <div className="absolute bottom-0 inset-x-0 bg-black/60 text-[10px] text-gray-200 px-2 py-1 truncate">{img.fileName}</div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
         }
     };
 
@@ -144,7 +158,7 @@ export const Message: React.FC<{ message: ChatMessage }> = ({ message }) => {
             <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 ${isUser ? 'bg-blue-600' : 'bg-[#21262d] border border-[#30363d]'}`}>
                 {isUser ? <UserIcon /> : <AIIcon />}
             </div>
-            <div className="flex-1 max-w-md">
+            <div className="flex-1 max-w-full sm:max-w-3xl">
                 <div className={`relative rounded-lg shadow-md ${getMessageStyle()}`}>
                     {renderContent()}
                 </div>

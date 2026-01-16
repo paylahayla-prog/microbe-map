@@ -1,16 +1,42 @@
-
-
-
 import React, { useState, useCallback, useEffect } from 'react';
 import { Header } from './components/Header';
 import { ChatWindow } from './components/ChatWindow';
 import { InputArea } from './components/InputArea';
 import { startChat, sendMessage, getAiHelp } from './services/geminiService';
-import type { ChatSession, Role, PrélèvementInfo, ChatMessage } from './types';
+import type { ChatSession, Role, PrゼlЁvementInfo, ChatMessage, LabImage, ConversationPart } from './types';
 import { MessageType } from './types';
 import { NewChatForm } from './components/NewChatForm';
 import { HistorySidebar } from './components/HistorySidebar';
 import { useLanguage } from './contexts/LanguageContext';
+
+const shouldOpenSidebar = () => {
+    if (typeof window === 'undefined') return true;
+    return window.innerWidth >= 1024; // keep open on desktop, overlay on mobile/tablet
+};
+
+const dataUrlToInlineData = (dataUrl?: string, fallbackMime?: string) => {
+    if (!dataUrl) return null;
+    const [meta, base64] = dataUrl.split(',');
+    const mimeMatch = meta?.match(/data:(.*?);base64/);
+    return {
+        mimeType: mimeMatch?.[1] || fallbackMime || 'image/png',
+        data: base64 || '',
+    };
+};
+
+const buildUserParts = (textInput: string, images?: LabImage[]): ConversationPart[] => {
+    const parts: ConversationPart[] = [];
+    if (textInput?.trim()) {
+        parts.push({ text: textInput.trim() });
+    }
+    images?.forEach(img => {
+        const inlineData = dataUrlToInlineData(img.dataUrl, img.mimeType);
+        if (inlineData) {
+            parts.push({ inlineData });
+        }
+    });
+    return parts.length ? parts : [{ text: '' }];
+};
 
 const App: React.FC = () => {
     const { language } = useLanguage();
@@ -28,7 +54,7 @@ const App: React.FC = () => {
     });
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [quickReplies, setQuickReplies] = useState<string[]>([]);
-    const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(shouldOpenSidebar());
     
     const activeChat = activeChatId ? chats[activeChatId] : null;
 
@@ -53,15 +79,15 @@ const App: React.FC = () => {
         }));
     };
 
-    const handleStartChat = useCallback(async (info: PrélèvementInfo) => {
+    const handleStartChat = useCallback(async (info: PrゼlЁvementInfo) => {
         if (chats[info.id]) {
-            alert("A case with this Prélèvement ID already exists.");
+            alert("A case with this PrゼlЁvement ID already exists.");
             return;
         }
         setIsLoading(true);
         setQuickReplies([]);
 
-        const initialUserMessageContent = `Start identification for Prélèvement ID: ${info.id}, Type: ${info.type}${info.count ? `, Colony Count: ${info.count}` : ''}.`;
+        const initialUserMessageContent = `Start identification for PrゼlЁvement ID: ${info.id}, Type: ${info.type}${info.count ? `, Colony Count: ${info.count}` : ''}.`;
         
         const newChat: ChatSession = {
             info,
@@ -73,7 +99,7 @@ const App: React.FC = () => {
         
         setChats(prev => ({ ...prev, [info.id]: newChat }));
         setActiveChatId(info.id);
-        if (!isSidebarOpen) setIsSidebarOpen(true);
+        if (!isSidebarOpen && shouldOpenSidebar()) setIsSidebarOpen(true);
 
         try {
             const response = await startChat(info, language);
@@ -104,17 +130,20 @@ const App: React.FC = () => {
         }
     }, [chats, isSidebarOpen, language]);
     
-    const handleSendMessage = useCallback(async (textInput: string) => {
-        if (!textInput || isLoading || !activeChat || !activeChatId) return;
+    const handleSendMessage = useCallback(async (textInput: string, images: LabImage[] = []) => {
+        if ((!textInput.trim() && images.length === 0) || isLoading || !activeChat || !activeChatId) return;
         
-        const newUserMessage: ChatMessage = { content: textInput, type: MessageType.USER, timestamp: new Date().toISOString() };
-        updateActiveChat(chat => ({ ...chat, messages: [...chat.messages, newUserMessage] }));
+        const newUserMessage: ChatMessage = { content: textInput || '[Image upload]', type: MessageType.USER, images, timestamp: new Date().toISOString() };
+        const userParts = buildUserParts(textInput, images);
+        const updatedHistory = [...activeChat.conversationHistory, { role: "user" as Role, parts: userParts }];
+
+        updateActiveChat(chat => ({ ...chat, messages: [...chat.messages, newUserMessage], conversationHistory: updatedHistory }));
 
         if (textInput.toLowerCase().startsWith('/ai ')) {
             const query = textInput.substring(4).trim();
             setIsLoading(true);
             try {
-                const helpText = await getAiHelp(activeChat.conversationHistory, query, language);
+                const helpText = await getAiHelp(updatedHistory, query, language);
                 const helpTimestamp = new Date().toISOString();
                 updateActiveChat(chat => ({...chat, messages: [...chat.messages, {content: helpText, type: MessageType.ASSISTANT_HELP, timestamp: helpTimestamp}]}));
             } catch (error) {
@@ -129,12 +158,9 @@ const App: React.FC = () => {
         
         setIsLoading(true);
         setQuickReplies([]);
-
-        const updatedHistory = [...activeChat.conversationHistory, { role: "user" as Role, parts: [{ text: textInput }] }];
-        updateActiveChat(chat => ({ ...chat, conversationHistory: updatedHistory }));
         
         try {
-            const response = await sendMessage(activeChatId, textInput);
+            const response = await sendMessage(activeChatId, textInput, images);
             const aiTimestamp = new Date().toISOString();
             
             updateActiveChat(chat => ({
@@ -191,34 +217,36 @@ const App: React.FC = () => {
     };
 
     return (
-        <div className="text-gray-300 flex items-center justify-center h-screen bg-[#0d1117]">
-            <div className="w-full h-full max-w-6xl mx-auto flex bg-[#0d1117] border border-[#30363d] rounded-lg shadow-2xl overflow-hidden">
-                <HistorySidebar 
-                    isSidebarOpen={isSidebarOpen}
-                    chats={chats}
-                    activeChatId={activeChatId}
-                    onNewChat={handleNewChat}
-                    onSelectChat={handleSelectChat}
-                    onDeleteChat={handleDeleteChat}
-                />
-                <div className="flex-1 flex flex-col h-full min-w-0">
-                    <Header 
-                        info={activeChat?.info} 
-                        isFinished={activeChat?.isFinished}
-                        onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} 
+        <div className="min-h-screen bg-[#0d1117] text-gray-300">
+            <div className="mx-auto w-full max-w-7xl px-3 sm:px-4 lg:px-6 py-3 lg:py-4">
+                <div className="flex flex-col lg:flex-row gap-3 h-[calc(100vh-1.5rem)] lg:h-[calc(100vh-2rem)]">
+                    <HistorySidebar 
+                        isSidebarOpen={isSidebarOpen}
+                        chats={chats}
+                        activeChatId={activeChatId}
+                        onNewChat={handleNewChat}
+                        onSelectChat={handleSelectChat}
+                        onDeleteChat={handleDeleteChat}
                     />
-                    {!activeChat ? (
-                        <NewChatForm onStart={handleStartChat} />
-                    ) : (
-                        <>
-                           <ChatWindow messages={activeChat.messages} isLoading={isLoading} />
-                           <InputArea
-                                onSendMessage={handleSendMessage}
-                                quickReplies={quickReplies}
-                                isDisabled={isLoading || activeChat.isFinished}
-                            />
-                        </>
-                    )}
+                    <div className="flex-1 flex flex-col min-h-0 bg-[#0f141b] border border-[#30363d] rounded-xl shadow-2xl overflow-hidden">
+                        <Header 
+                            info={activeChat?.info} 
+                            isFinished={activeChat?.isFinished}
+                            onToggleSidebar={() => setIsSidebarOpen(prev => !prev)} 
+                        />
+                        {!activeChat ? (
+                            <NewChatForm onStart={handleStartChat} />
+                        ) : (
+                            <>
+                               <ChatWindow messages={activeChat.messages} isLoading={isLoading} />
+                               <InputArea
+                                    onSendMessage={handleSendMessage}
+                                    quickReplies={quickReplies}
+                                    isDisabled={isLoading || activeChat.isFinished}
+                                />
+                            </>
+                        )}
+                    </div>
                 </div>
             </div>
         </div>

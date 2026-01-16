@@ -1,4 +1,3 @@
-
 export enum MessageType {
     USER = 'user',
     AI = 'ai',
@@ -13,19 +12,36 @@ export interface ChatMessage {
     content: string;
     type: MessageType;
     data?: any;
+    images?: LabImage[];
     timestamp: string;
+}
+
+export interface LabImage {
+    id: string;
+    fileName: string;
+    mimeType: string;
+    /** Data URL used for previews and to build inline payloads for the vision model. */
+    dataUrl: string;
 }
 
 export type Role = "user" | "model";
 
+export interface ConversationPart {
+    text?: string;
+    inlineData?: {
+        mimeType: string;
+        data: string;
+    };
+}
+
 export interface UserMessage {
   role: "user";
-  parts: { text: string }[];
+  parts: ConversationPart[];
 }
 
 export interface AIMessage {
   role: "model";
-  parts: { text: string }[];
+  parts: ConversationPart[];
 }
 
 export interface IdentificationPossibility {
@@ -76,16 +92,16 @@ export interface AIResponse {
     quickReplies: string[] | null;
 }
 
-export interface PrélèvementInfo {
+export interface PrゼlЁvementInfo {
     id: string;
     type: string;
     count?: string;
 }
 
 export interface ChatSession {
-    info: PrélèvementInfo;
+    info: PrゼlЁvementInfo;
     messages: ChatMessage[];
-    conversationHistory: Array<{role: Role, parts: {text: string}[]}>;
+    conversationHistory: Array<{role: Role, parts: ConversationPart[]}>;
     isFinished: boolean;
     createdAt: string;
 }

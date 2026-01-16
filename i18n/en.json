@@ -25,6 +25,8 @@
   "newChat.startButton": "Start Identification",
   "input.placeholder": "Type a response, diameter/MIC, or use a command...",
   "input.placeholderDisabled": "Processing...",
+  "input.addImage": "Add lab photo",
+  "input.imageHint": "Attach Gram stains, culture plates, or biochemical galleries for Med-Gemma vision.",
   "message.finalReportTitle": "Final Identification Report",
   "message.copy": "Copy",
   "message.copied": "Copied",
